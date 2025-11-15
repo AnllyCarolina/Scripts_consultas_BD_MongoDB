@@ -1,0 +1,80 @@
+[
+    /*Inserción de dumento*/
+    {
+    "fecha_reporte_web": "2020-07-15",
+    "id_caso": 150000,
+    "fecha_notificacion": "2020-07-10",
+    "codigo_divipola_departamento": 11,
+    "nombre_departamento": "Bogotá D.C.",
+    "codigo_divipola_municipio": 11001,
+    "nombre_municipio": "Bogotá",
+    "edad": 35,
+    "unidad_medida_edad": "Años",
+    "sexo": "F",
+    "tipo_contagio": "Comunitario",
+    "ubicacion_caso": "Casa",
+    "estado": "Recuperado",
+    "recuperado": "Sí",
+    "fecha_inicio_sintomas": "2020-07-01",
+    "fecha_diagnostico": "2020-07-05",
+    "fecha_recuperacion": "2020-07-20",
+    "tipo_recuperacion": "Tiempo",
+    "pertenencia_etnica": "Ninguna"
+  },
+ 
+  /*Verificación de la Inserción*/
+  {"id_caso": 150000},
+  
+  /*Se consulto los datos que tienen el Tipo de contagio Comunitaria*/
+  {"Tipo de contagio": "Comunitaria"},
+ 
+  /* Después de actualizar el documento, se consultó usando el nuevo id_caso.
+   Luego se consultó nuevamente tras eliminar dicho id, verificando así que
+   la actualización y la eliminación se realizaron correctamente. */
+  { "ID de caso": "136" },
+
+  /*Buscar casos con estado Leve del departamento Valle*/
+  { "Nombre departamento": "VALLE.", "Estado": "Leve" },
+
+  /*Busca pacientes con edad mayor a 60 años*/
+  { "Edad": { "$gt": 60 } },
+
+  /*Buscar casos masculinos recuperados en Bogotá*/
+  { "Nombre departamento": "BOGOTA", "sexo": "M", "Recuperado": "Recuperado" },
+
+  /*Busca todos los documentos que cumplan al menos con una de las 
+  siguientes condiciones: El campo "Estado" sea igual a "Leve" o 
+  El campo "edad" sea mayor o igual que 80 */
+  { "$or": [ { "estado": "Fallecido" }, { "edad": { "$gte": 80 } } ] },
+
+  /*Buscar casos por sexo Femenino*/
+  { "Sexo": "F" },
+
+  /*Previamente, en el stage 1 ($group), suma el número de caso que tiene cada estado*/
+  {
+  "_id": "$Estado",
+  "total_casos": { "$sum": 1 }
+  },
+  
+  /* Previamente, en el stage 1 ($match), filtra todos los documentos por el campo recuperado,
+  y después estando en el stage 2 ($count) cuenta el total de documentos recuperados */
+  { "Recuperado": "Recuperado"},
+
+  {"total_recuperados"},
+
+  /* Previamente, en el stage 1 ($match), filtra todos los documentos por el estado fallecido,
+  y después estando en el stage 2 ($group) promedia la edad de los casos en el estado fallecido */
+  { "Estado": "Fallecido" },
+  {
+  "_id": "Promedio edad casos graves",
+  "promedio": { "$avg": "$Edad" }
+  },
+
+  /* Previamente, en el stage 1 ($group), se muestra el valor máximo del campo Edad */
+  { "_id": null, "max_edad": { "$max": "$Edad" } },
+
+ /* Previamente, en el stage 1 ($group), se muestra el valor mínimo del campo Edad */
+  { "_id": null, "min_edad": { "$min": "$Edad" } }
+
+]
+
